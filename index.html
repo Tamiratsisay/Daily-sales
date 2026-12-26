@@ -1,1546 +1,1342 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spare Parts Daily Sales Tracker</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind Config for Custom Colors & Font -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            800: '#075985',
-                            900: '#0c4a6e',
-                        },
-                        tealbrand: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            700: '#0f766e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Smooth scrolling and clean tap highlights for mobile */
-        body {
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Hide number input arrows for cleaner UI */
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] {
-            -moz-appearance: textfield;
-        }
-        /* Toast animation */
-        @keyframes slideInUp {
-            from {
-                transform: translate(-50%, 100%);
-                opacity: 0;
-            }
-            to {
-                transform: translate(-50%, 0);
-                opacity: 1;
-            }
-        }
-        .toast-enter {
-            animation: slideInUp 0.25s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Daily Sale Report</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #3730a3;
+      --primary-hover: #312e81;
+      --primary-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Lock / Login Screen */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .lock-card h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    .lock-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .lock-error {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .reset-link {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* App Shell */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn, .lang-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover, .lang-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .status-online {
+      background: var(--emerald-soft);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-offline {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .sync-btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Quick Bar */
+    .quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Ethiopian Date Picker */
+    .date-row {
+      display: grid;
+      grid-template-columns: 38px 1fr 1fr 1fr 38px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .date-nav-btn {
+      height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-box.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box.highlight .stat-label {
+      color: rgba(255,255,255,0.85);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .stat-box.highlight .stat-value {
+      font-size: 28px;
+    }
+
+    /* Forms */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.14);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .pay-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-option {
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .pay-option.active-cash {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065f46;
+    }
+
+    .pay-option.active-telebirr {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .live-total {
+      background: var(--primary-soft);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      height: 46px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #065f46;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      z-index: 1200;
+    }
+
+    /* List Items */
+    .sale-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sale-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sale-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .sale-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-cash { background: var(--emerald-soft); color: #065f46; }
+    .badge-telebirr { background: var(--primary-soft); color: var(--primary); }
+    .badge-synced { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    .sale-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .sale-total {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .del-btn {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 900;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--surface-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen pb-16">
+<body>
 
-    <!-- Main Container -->
-    <div class="max-w-lg mx-auto px-4 pt-5 space-y-5">
-
-        <!-- App Header & Date Selector -->
-        <header class="space-y-3">
-            <div class="flex items-center justify-between gap-3">
-                <div>
-                    <h1 class="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-                        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-brand-700 text-white">
-                            <!-- Wrench/Gear Icon -->
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                        </span>
-                        <span id="appTitle">Shop Sales</span>
-                    </h1>
-                    <p id="appSubtitle" class="text-xs text-slate-500 mt-0.5 ml-10">Ethiopian Calendar (E.C.) • Auto-saved</p>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                    <!-- Language Toggle -->
-                    <div class="inline-flex rounded-xl bg-white border border-slate-200 p-0.5 shadow-sm" role="group" aria-label="Language">
-                        <button type="button" id="langEnBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition">English</button>
-                        <button type="button" id="langAmBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition">አማርኛ</button>
-                    </div>
-
-                    <button 
-                        type="button" 
-                        id="goTodayBtn"
-                        class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-brand-700 text-xs font-bold shadow-sm hover:bg-brand-50 active:scale-95 transition"
-                    >
-                        Today
-                    </button>
-                </div>
-            </div>
-
-            <!-- Connection & Sync Status Bar -->
-            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                    <div class="min-w-0">
-                        <div id="connStatusText" class="text-xs font-bold text-slate-800 truncate">Checking...</div>
-                        <div id="pendingSyncText" class="text-[11px] text-slate-500 truncate">0 pending sync</div>
-                    </div>
-                </div>
-                <button
-                    type="button"
-                    id="syncNowBtn"
-                    class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 shrink-0"
-                >
-                    <svg id="syncIcon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                    <span id="syncNowBtnText">Sync Now</span>
-                </button>
-            </div>
-
-            <!-- Prominent Live Summary / Preview Button -->
-            <button
-                type="button"
-                id="openLivePreviewBtn"
-                class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-brand-700 to-tealbrand-600 hover:from-brand-800 hover:to-tealbrand-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span id="openLivePreviewBtnText">Today's Live Summary / Preview</span>
-            </button>
-
-            <!-- Breakdown pills -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-white/15 text-center">
-                <div class="bg-white/10 rounded-xl py-2 px-1">
-                    <div id="labelTotalSales" class="text-[11px] text-brand-100">Total Sales</div>
-                    <div class="text-base font-bold" id="totalSalesCountDisplay">0</div>
-                </div>
-                <div class="bg-white/10 rounded-xl py-2 px-1">
-                    <div id="labelItemsSold" class="text-[11px] text-brand-100">Items Sold</div>
-                    <div class="text-base font-bold" id="totalItemsDisplay">0</div>
-                </div>
-                <div class="bg-white/10 rounded-xl py-2 px-1">
-                    <div id="labelCash" class="text-[11px] text-brand-100">Cash</div>
-                    <div class="text-sm font-bold truncate" id="totalCashDisplay">0 ETB</div>
-                </div>
-                <div class="bg-white/10 rounded-xl py-2 px-1">
-                    <div id="labelTelebirr" class="text-[11px] text-brand-100">Telebirr / Transfer</div>
-                    <div class="text-sm font-bold truncate" id="totalTransferDisplay">0 ETB</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. Add Sale Form -->
-        <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70">
-            <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-3.5 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-tealbrand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-                <span id="formHeading">Quick Sale Entry</span>
-            </h2>
-
-            <form id="saleForm" class="space-y-3.5">
-                <!-- Item Name with Autocomplete -->
-                <div>
-                    <label for="itemName" class="block text-xs font-semibold text-slate-600 mb-1"><span id="labelItemName">Item Name</span> <span class="text-red-500">*</span></label>
-                    <input 
-                        type="text" 
-                        id="itemName" 
-                        list="itemSuggestions"
-                        required
-                        placeholder="e.g., Oil Filter, Brake Pad, Spark Plug"
-                        autocomplete="off"
-                        class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
-                    >
-                    <datalist id="itemSuggestions"></datalist>
-                </div>
-
-                <!-- Quantity & Unit Price Row -->
-                <div class="grid grid-cols-5 gap-3">
-                    <div class="col-span-2">
-                        <label for="quantity" class="block text-xs font-semibold text-slate-600 mb-1"><span id="labelQty">Qty</span> <span class="text-red-500">*</span></label>
-                        <div class="flex items-center">
-                            <button type="button" id="qtyMinus" class="w-10 h-11 rounded-l-xl bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800 font-bold text-lg flex items-center justify-center transition">−</button>
-                            <input 
-                                type="number" 
-                                id="quantity" 
-                                value="1" 
-                                min="1" 
-                                step="1"
-                                required
-                                class="w-full h-11 text-center border-y border-slate-300 bg-white text-slate-900 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-                            >
-                            <button type="button" id="qtyPlus" class="w-10 h-11 rounded-r-xl bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800 font-bold text-lg flex items-center justify-center transition">+</button>
-                        </div>
-                    </div>
-
-                    <div class="col-span-3">
-                        <label for="unitPrice" class="block text-xs font-semibold text-slate-600 mb-1"><span id="labelUnitPrice">Unit Price (ETB)</span> <span class="text-red-500">*</span></label>
-                        <input 
-                            type="number" 
-                            id="unitPrice" 
-                            min="0.01" 
-                            step="any"
-                            required
-                            placeholder="0.00"
-                            class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm font-bold focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
-                        >
-                    </div>
-                </div>
-
-                <!-- 3. Payment Method Toggle -->
-                <div>
-                    <span id="labelPaymentMethod" class="block text-xs font-semibold text-slate-600 mb-1.5">Payment Method</span>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button 
-                            type="button" 
-                            id="btnCash" 
-                            data-method="Cash"
-                            class="payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-tealbrand-50 border-tealbrand-600 text-tealbrand-700"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-                            <span id="btnCashText">Cash</span>
-                        </button>
-                        <button 
-                            type="button" 
-                            id="btnTransfer" 
-                            data-method="Telebirr"
-                            class="payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
-                            <span id="btnTransferText">Telebirr / Transfer</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Live Total Preview & Submit Button -->
-                <button 
-                    type="submit" 
-                    class="w-full py-3.5 px-4 bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2 mt-2"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                    <span id="addSaleBtnText">Save Sale</span>
-                    <span id="liveSubtotalPreview" class="text-brand-200 font-semibold text-sm hidden"></span>
-                </button>
-
-                <!-- Bright Green Saved Confirmation Banner -->
-                <div id="savedBanner" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 px-3.5 py-2.5 text-sm font-bold flex items-center justify-center gap-2 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span id="savedBannerText">Saved!</span>
-                </div>
-            </form>
-        </section>
-
-        <!-- Daily Report Actions -->
-        <section class="grid grid-cols-2 gap-3">
-            <button 
-                type="button" 
-                id="copySummaryBtn"
-                class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 font-semibold text-sm py-3 px-4 rounded-xl border border-slate-200 shadow-sm transition"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span id="copySummaryBtnText">Copy Summary</span>
-            </button>
-            <button 
-                type="button" 
-                id="exportCsvBtn"
-                class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 font-semibold text-sm py-3 px-4 rounded-xl border border-slate-200 shadow-sm transition"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-tealbrand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                <span id="exportCsvBtnText">Export CSV</span>
-            </button>
-        </section>
-
-        <!-- 5. Sales List & 6. Search Bar -->
-        <section class="space-y-3">
-            <div class="flex items-center justify-between">
-                <h2 id="salesListHeading" class="text-sm font-bold text-slate-800 uppercase tracking-wider">Sales List</h2>
-                <span id="entryCountBadge" class="text-xs font-semibold text-slate-500 bg-slate-200 px-2.5 py-0.5 rounded-full">0 sales</span>
-            </div>
-
-    <!-- Today's Live Summary / Preview Modal -->
-    <div id="livePreviewModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-5 py-4 bg-gradient-to-r from-brand-800 to-tealbrand-700 text-white flex items-center justify-between shrink-0">
-                <div>
-                    <h3 id="livePreviewTitle" class="text-base font-extrabold">Today's Live Summary</h3>
-                    <p id="livePreviewDate" class="text-xs text-brand-100 mt-0.5">--</p>
-                </div>
-                <button type="button" id="closeLivePreviewBtn" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition" aria-label="Close">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
-            </div>
-            <div id="livePreviewBody" class="p-5 overflow-y-auto space-y-4">
-                <!-- Populated dynamically via JS -->
-            </div>
-            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex gap-2.5 shrink-0">
-                <button type="button" id="previewCopyBtn" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm transition">Copy Summary</button>
-                <button type="button" id="closeLivePreviewFooterBtn" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">Close</button>
-            </div>
-        </div>
+  <!-- Login / Lock Screen -->
+  <div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h1 id="lockTitle">Daily Sale</h1>
+      <p id="lockSubtitle">Enter your password to open your daily sale report.</p>
+      <div id="lockError" class="lock-error hidden"></div>
+      <form id="unlockForm">
+        <input type="password" id="unlockPassword" placeholder="Password (default: 1234)" autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary" style="margin-top:12px;" id="unlockBtn">Unlock</button>
+      </form>
+      <button type="button" class="reset-link" id="resetPassBtn">Reset password to default (1234)</button>
     </div>
+  </div>
 
-    <!-- Custom Delete Confirmation Modal (No browser confirm() used) -->
-    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                </div>
-                <div>
-                    <h3 id="deleteModalTitle" class="text-base font-bold text-slate-900">Delete Sale?</h3>
-                    <p id="deleteModalDesc" class="text-xs text-slate-500">This will remove <span id="deleteItemName" class="font-semibold text-slate-800"></span> from today's list.</p>
-                </div>
-            </div>
-            <div class="flex gap-2.5 pt-1">
-                <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Cancel</button>
-                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition">Delete</button>
-            </div>
+  <!-- Main App -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="appBrand">Daily Sale Report</div>
+        <div class="top-actions">
+          <button type="button" class="lang-btn" id="langToggleBtn">አማርኛ</button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" title="Settings">⚙️</button>
+          <button type="button" class="icon-btn" id="lockAppBtn" title="Lock">🔒</button>
         </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Connection & Sync Status -->
+      <div id="statusBar" class="status-bar status-online">
+        <span id="statusText">Online • All synced</span>
+        <button type="button" class="sync-btn" id="syncNowBtn">Sync Now</button>
+      </div>
+
+      <!-- Quick Today's Sales Button -->
+      <div class="quick-bar">
+        <button type="button" class="btn btn-primary" id="todaySalesBtn">📋 Today's Sales</button>
+        <button type="button" class="btn btn-emerald" id="quickEmailBtn">✉️ Email Report</button>
+      </div>
+
+      <!-- Ethiopian Date Selector -->
+      <section class="card">
+        <div class="card-title" id="dateTitle">Ethiopian Date (E.C.)</div>
+        <div class="date-row">
+          <button type="button" class="date-nav-btn" id="prevDayBtn">‹</button>
+          <select id="ethYear"></select>
+          <select id="ethMonth"></select>
+          <select id="ethDay"></select>
+          <button type="button" class="date-nav-btn" id="nextDayBtn">›</button>
+        </div>
+      </section>
+
+      <!-- Live Summary -->
+      <section class="card">
+        <div class="summary-grid">
+          <div class="stat-box highlight">
+            <div class="stat-label" id="lblTotalSalesPrice">Total Sales Price</div>
+            <div class="stat-value"><span id="sumTotal">0</span> ETB</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblSalesCount">Total Sales</div>
+            <div class="stat-value" id="sumCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblItemsSold">Items Sold</div>
+            <div class="stat-value" id="sumQty">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblCashTotal">Cash</div>
+            <div class="stat-value"><span id="sumCash">0</span> ETB</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label" id="lblTelebirrTotal">Telebirr</div>
+            <div class="stat-value"><span id="sumTelebirr">0</span> ETB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add Sale Form -->
+      <section class="card">
+        <div class="card-title" id="formTitle">Register New Sale</div>
+        <form id="saleForm" class="form-grid">
+          <div class="full">
+            <label for="itemName" id="lblItemName">Item Name</label>
+            <input type="text" id="itemName" list="itemSuggestions" placeholder="e.g. Brake Pad" required />
+            <datalist id="itemSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="itemQty" id="lblQty">Quantity</label>
+            <input type="number" id="itemQty" min="1" step="1" placeholder="1" inputmode="numeric" required />
+          </div>
+          <div>
+            <label for="unitPrice" id="lblUnitPrice">Unit Price (ETB)</label>
+            <input type="number" id="unitPrice" min="0" step="any" placeholder="500" inputmode="decimal" required />
+          </div>
+          <div class="full live-total">
+            <span id="lblLineTotal">Total (Qty × Price)</span>
+            <span id="liveTotalValue">0 ETB</span>
+          </div>
+          <div class="full">
+            <label id="lblPayment">Payment Method</label>
+            <div class="pay-toggle">
+              <button type="button" class="pay-option active-cash" id="payCashBtn">Cash</button>
+              <button type="button" class="pay-option" id="payTelebirrBtn">Telebirr</button>
+            </div>
+          </div>
+          <div class="full">
+            <button type="submit" class="btn btn-primary" id="saveSaleBtn">Save Sale</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Report Actions -->
+      <section class="card">
+        <div class="card-title" id="actionsTitle">Report Actions</div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft" id="copyReportBtn">Copy</button>
+          <button type="button" class="btn btn-soft" id="emailReportBtn">Email</button>
+          <button type="button" class="btn btn-soft" id="exportCsvBtn">CSV</button>
+        </div>
+      </section>
+
+      <!-- Sales List for Selected Date -->
+      <section class="card">
+        <div class="card-title">
+          <span id="salesListTitle">Sold Items</span>
+          <span id="salesListBadge" class="badge badge-telebirr">0</span>
+        </div>
+        <div id="salesList" class="sale-list"></div>
+      </section>
+
+      <!-- Daily Closing / Register -->
+      <section class="card">
+        <div class="card-title" id="closingTitle">Daily Closing Summary</div>
+        <button type="button" class="btn btn-emerald" id="saveClosingBtn">Save Daily Closing</button>
+        <div id="closingsList" class="sale-list" style="margin-top:12px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Today's Sales Modal -->
+  <div id="todayModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="todayModalTitle">Today's Sales</h2>
+        <button type="button" class="close-btn" id="closeTodayModal">×</button>
+      </div>
+      <div id="todayModalSummary" class="summary-grid" style="margin-bottom:12px;"></div>
+      <div class="quick-bar" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-soft" id="todayCopyBtn">Copy</button>
+        <button type="button" class="btn btn-emerald" id="todayEmailBtn">Email</button>
+      </div>
+      <div id="todayModalList" class="sale-list"></div>
     </div>
-
-    <!-- Firebase SDK for Optional Auto Cloud Sync -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        let db = null;
-        let auth = null;
-        let firebaseUser = null;
-
-        async function initFirebase() {
-            if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
-            try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    firebaseUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    firebaseUser = cred.user;
-                }
-                window.__firebaseReady = true;
-                if (typeof window.triggerAutoSync === 'function') {
-                    window.triggerAutoSync();
-                }
-            } catch (e) {
-                console.warn('Firebase offline or unavailable, staying in local offline mode:', e);
-            }
-        }
-
-        window.uploadPendingToFirestore = async function(pendingSales, pendingClosings) {
-            if (!db || !firebaseUser) {
-                return { ok: false, syncedSaleIds: [], syncedClosingKeys: [] };
-            }
-            const userId = firebaseUser.uid;
-            const syncedSaleIds = [];
-            const syncedClosingKeys = [];
-
-            for (const sale of pendingSales) {
-                try {
-                    const ref = doc(db, 'artifacts', appId, 'users', userId, 'sales', sale.id);
-                    await setDoc(ref, { ...sale, syncStatus: 'synced' });
-                    syncedSaleIds.push(sale.id);
-                } catch (e) {
-                    console.warn('Failed to sync sale:', sale.id, e);
-                }
-            }
-
-            for (const closing of pendingClosings) {
-                try {
-                    const ref = doc(db, 'artifacts', appId, 'users', userId, 'closings', closing.ethDateKey);
-                    await setDoc(ref, { ...closing, syncStatus: 'synced' });
-                    syncedClosingKeys.push(closing.ethDateKey);
-                } catch (e) {
-                    console.warn('Failed to sync closing:', closing.ethDateKey, e);
-                }
-            }
-
-            return { ok: true, syncedSaleIds, syncedClosingKeys };
-        };
-
-        initFirebase();
-    </script>
-
-    <script>
-        // Storage Keys (shared across both English and Amharic)
-        const STORAGE_KEY = 'spare_parts_daily_sales_v2';
-        const CLOSINGS_STORAGE_KEY = 'spare_parts_daily_closings_v1';
-        const LANG_STORAGE_KEY = 'spare_parts_lang_v1';
-
-        // Translation Dictionary (English / Amharic)
-        const I18N = {
-            en: {
-                pageTitle: 'Spare Parts Daily Sales Tracker',
-                appTitle: 'Shop Sales',
-                appSubtitle: 'Ethiopian Calendar (E.C.) • Auto-saved',
-                today: 'Today',
-                todayRevenue: "Today's Total Sales Price",
-                selectedRevenue: 'Selected Day Total Sales Price',
-                totalSales: 'Total Sales',
-                itemsSold: 'Items Sold',
-                cash: 'Cash',
-                telebirr: 'Telebirr / Transfer',
-                etb: 'ETB',
-                formHeading: 'Quick Sale Entry',
-                itemName: 'Item Name',
-                itemPlaceholder: 'e.g., Oil Filter, Brake Pad, Spark Plug',
-                qty: 'Qty',
-                unitPrice: 'Unit Price (ETB)',
-                paymentMethod: 'Payment Method',
-                addSale: 'Save Sale',
-                savedBanner: 'Saved!',
-                online: 'Online',
-                offline: 'Offline Mode',
-                pendingSync: (n) => `${n} pending sync`,
-                allSynced: 'All data synced',
-                syncNow: 'Sync Now',
-                syncing: 'Syncing...',
-                syncedBadge: 'Synced',
-                pendingBadge: 'Pending',
-                syncDoneToast: (n) => `Synced ${n} item(s)!`,
-                syncOfflineToast: 'Offline: saved locally. Will sync when online.',
-                syncNothingToast: 'Everything is already synced.',
-                livePreviewBtn: "Today's Live Summary / Preview",
-                livePreviewTitle: 'Live Summary Preview',
-                close: 'Close',
-                copySummary: 'Copy Summary',
-                exportCsv: 'Export CSV',
-                salesList: 'Sales List',
-                searchPlaceholder: 'Search item name...',
-                saleSingular: 'sale',
-                salePlural: 'sales',
-                noMatchingItems: 'No matching items found',
-                tryDifferentSearch: 'Try a different search word.',
-                noSalesYet: 'No sales recorded yet',
-                addFirstSale: 'Add your first sale using the form above.',
-                closingHeading: 'Daily Closing / Register',
-                closingGrandTotal: 'Total Sales Price',
-                closingCash: 'Cash Total',
-                closingTelebirr: 'Telebirr / Transfer',
-                closingCount: 'Total Sales',
-                closingNoteLabel: 'Short Note (optional)',
-                closingNotePlaceholder: 'e.g., Cash in drawer checked',
-                closeDayBtn: 'Close Day & Save Summary',
-                savedSummaries: 'Saved Daily Summaries',
-                daySingular: 'day',
-                dayPlural: 'days',
-                noClosingsYet: 'No daily closings saved yet.',
-                deleteSaleTitle: 'Delete Sale?',
-                deleteClosingTitle: 'Delete Saved Summary?',
-                deleteSaleDesc: (name) => `This will remove "${name}" from this day's list.`,
-                deleteClosingDesc: (name) => `This will remove the saved closing summary for "${name}".`,
-                cancel: 'Cancel',
-                delete: 'Delete',
-                invalidInput: 'Please enter valid item, qty, and price.',
-                addedToast: (name, total) => `Added: ${name} (${total} ETB)`,
-                deletedSaleToast: 'Sale deleted.',
-                deletedClosingToast: 'Saved summary deleted.',
-                closingSavedToast: (label) => `Closing saved for ${label}`,
-                noSalesToCopy: 'No sales to copy for this date.',
-                copiedToast: 'Summary copied for WhatsApp/Telegram!',
-                copyFailToast: 'Could not copy summary.',
-                noSalesToExport: 'No sales to export for this date.',
-                exportedToast: (file) => `Exported ${file}`,
-                saveFail: 'Could not save data!',
-                summaryHeader: (date) => `📊 Daily Sales Summary (${date})`,
-                summarySalesCount: 'Total Sales Count',
-                summaryItemsSold: 'Total Items Sold',
-                summaryCash: 'Cash Total',
-                summaryTelebirr: 'Telebirr / Transfer Total',
-                summaryGrandTotal: 'TOTAL SALES PRICE',
-                csvHeaders: ['Ethiopian Date', 'Time', 'Item Name', 'Quantity', 'Unit Price (ETB)', 'Total (ETB)', 'Payment Method'],
-                ecSuffix: 'E.C.',
-                months: [
-                    'Meskerem', 'Tikimt', 'Hidar', 'Tahsas',
-                    'Tir', 'Yekatit', 'Megabit', 'Miyazia',
-                    'Ginbot', 'Sene', 'Hamle', 'Nehase', 'Pagume'
-                ]
-            },
-            am: {
-                pageTitle: 'የመለዋወጫ ዕቃዎች ዕለታዊ ሽያጭ መመዝገቢያ',
-                appTitle: 'የሱቅ ሽያጭ',
-                appSubtitle: 'የኢትዮጵያ ዘመን አቆጣጠር (ዓ.ም.) • በራሱ ይቀመጣል',
-                today: 'ዛሬ',
-                todayRevenue: 'የዛሬ ጠቅላላ የሽያጭ ዋጋ',
-                selectedRevenue: 'የተመረጠው ቀን ጠቅላላ የሽያጭ ዋጋ',
-                totalSales: 'ጠቅላላ ሽያጮች',
-                itemsSold: 'የተሸጡ ዕቃዎች',
-                cash: 'ጥሬ ገንዘብ',
-                telebirr: 'ቴሌብር / ትራንስፈር',
-                etb: 'ብር',
-                formHeading: 'ፈጣን ሽያጭ መመዝገቢያ',
-                itemName: 'የዕቃው ስም',
-                itemPlaceholder: 'ምሳሌ፡ ኦይል ፊልተር፣ ብሬክ ፓድ፣ ስፓርክ ፕላግ',
-                qty: 'ብዛት',
-                unitPrice: 'የአንዱ ዋጋ (ብር)',
-                paymentMethod: 'የክፍያ ዘዴ',
-                addSale: 'ሽያጭ አስቀምጥ',
-                savedBanner: 'ተቀምጧል!',
-                online: 'ኦንላይን (ኢንተርኔት አለ)',
-                offline: 'ኦፍላይን ሁኔታ (ያለ ኢንተርኔት)',
-                pendingSync: (n) => `${n} ለማመሳሰል በመጠባበቅ ላይ`,
-                allSynced: 'ሁሉም ተመሳስሏል',
-                syncNow: 'አሁን አመሳስል',
-                syncing: 'በማመሳሰል ላይ...',
-                syncedBadge: 'ተመሳስሏል',
-                pendingBadge: 'በመጠባበቅ ላይ',
-                syncDoneToast: (n) => `${n} መረጃ(ዎች) ተመሳስለዋል!`,
-                syncOfflineToast: 'ኦፍላይን ነዎት፡ እዚሁ ተቀምጧል። ኢንተርኔት ሲመጣ ይመሳሰላል።',
-                syncNothingToast: 'ሁሉም መረጃ አስቀድሞ ተመሳስሏል።',
-                livePreviewBtn: 'የዛሬ የቀጥታ ማጠቃለያ / ቅድመ እይታ',
-                livePreviewTitle: 'የቀጥታ ማጠቃለያ ቅድመ እይታ',
-                close: 'ዝጋ',
-                copySummary: 'ማጠቃለያ ቅዳ',
-                exportCsv: 'CSV አውርድ',
-                salesList: 'የሽያጭ ዝርዝር',
-                searchPlaceholder: 'የዕቃ ስም ፈልግ...',
-                saleSingular: 'ሽያጭ',
-                salePlural: 'ሽያጮች',
-                noMatchingItems: 'ተመሳሳይ ዕቃ አልተገኘም',
-                tryDifferentSearch: 'ሌላ የፍለጋ ቃል ይሞክሩ።',
-                noSalesYet: 'እስካሁን ምንም ሽያጭ አልተመዘገበም',
-                addFirstSale: 'የመጀመሪያ ሽያጭዎን ከላይ ባለው ቅጽ ይመዝግቡ።',
-                closingHeading: 'የቀን መዝጊያ / ካዝና',
-                closingGrandTotal: 'ጠቅላላ የሽያጭ ዋጋ',
-                closingCash: 'ጠቅላላ ጥሬ ገንዘብ',
-                closingTelebirr: 'ቴሌብር / ትራንስፈር',
-                closingCount: 'ጠቅላላ ሽያጮች',
-                closingNoteLabel: 'አጭር ማስታወሻ (አማራጭ)',
-                closingNotePlaceholder: 'ምሳሌ፡ ካዝና ውስጥ ያለው ገንዘብ ተቆጥሯል',
-                closeDayBtn: 'ቀኑን ዝጋ እና ማጠቃለያ አስቀምጥ',
-                savedSummaries: 'የተቀመጡ ዕለታዊ ማጠቃለያዎች',
-                daySingular: 'ቀን',
-                dayPlural: 'ቀናት',
-                noClosingsYet: 'እስካሁን ምንም የተቀመጠ የቀን መዝጊያ የለም።',
-                deleteSaleTitle: 'ሽያጩ ይሰረዝ?',
-                deleteClosingTitle: 'የተቀመጠው ማጠቃለያ ይሰረዝ?',
-                deleteSaleDesc: (name) => `"${name}" ከዚህ ቀን ዝርዝር ይሰረዛል።`,
-                deleteClosingDesc: (name) => `የ "${name}" የተቀመጠ ማጠቃለያ ይሰረዛል።`,
-                cancel: 'ተወው',
-                delete: 'ሰርዝ',
-                invalidInput: 'እባክዎ ትክክለኛ ዕቃ፣ ብዛት እና ዋጋ ያስገቡ።',
-                addedToast: (name, total) => `ተመዝግቧል፡ ${name} (${total} ብር)`,
-                deletedSaleToast: 'ሽያጩ ተሰርዟል።',
-                deletedClosingToast: 'የተቀመጠው ማጠቃለያ ተሰርዟል።',
-                closingSavedToast: (label) => `የ ${label} መዝጊያ ተቀምጧል`,
-                noSalesToCopy: 'ለዚህ ቀን የሚቀዳ ሽያጭ የለም።',
-                copiedToast: 'ማጠቃለያው ለዋትስአፕ/ቴሌግራም ተቀድቷል!',
-                copyFailToast: 'ማጠቃለያውን መቅዳት አልተቻለም።',
-                noSalesToExport: 'ለዚህ ቀን የሚወርድ ሽያጭ የለም።',
-                exportedToast: (file) => `ወርዷል፡ ${file}`,
-                saveFail: 'መረጃውን ማስቀመጥ አልተቻለም!',
-                summaryHeader: (date) => `📊 ዕለታዊ የሽያጭ ማጠቃለያ (${date})`,
-                summarySalesCount: 'ጠቅላላ የሽያጭ ብዛት',
-                summaryItemsSold: 'ጠቅላላ የተሸጡ ዕቃዎች',
-                summaryCash: 'ጥሬ ገንዘብ ድምር',
-                summaryTelebirr: 'ቴሌብር / ትራንስፈር ድምር',
-                summaryGrandTotal: 'ጠቅላላ የሽያጭ ዋጋ',
-                csvHeaders: ['የኢትዮጵያ ቀን', 'ሰዓት', 'የዕቃው ስም', 'ብዛት', 'የአንዱ ዋጋ (ብር)', 'ጠቅላላ (ብር)', 'የክፍያ ዘዴ'],
-                ecSuffix: 'ዓ.ም.',
-                months: [
-                    'መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ',
-                    'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ',
-                    'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜን'
-                ]
-            }
-        };
-
-        let currentLang = 'en';
-        try {
-            const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
-            if (savedLang === 'en' || savedLang === 'am') currentLang = savedLang;
-        } catch (e) {}
-
-        function t() {
-            return I18N[currentLang];
-        }
-
-        function formatEthiopianDate(ethDate) {
-            const monthName = t().months[ethDate.month - 1] || '';
-            return `${monthName} ${ethDate.day}, ${ethDate.year} ${t().ecSuffix}`;
-        }
-
-        function escapeHTML(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function getEthiopianMonthDays(ethYear, ethMonth) {
-            if (ethMonth === 13) return isEthiopianLeapYear(ethYear) ? 6 : 5;
-            return 30;
-        }
-
-        function gregorianToJDN(year, month, day) {
-            const a = Math.floor((14 - month) / 12);
-            const y = year + 4800 - a;
-            const m = month + 12 * a - 3;
-            return day + Math.floor((153 * m + 2) / 5) + 365 * y +
-                Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-        }
-
-        function jdnToEthiopian(jdn) {
-            const ETH_EPOCH = 1723856;
-            const r = (jdn - ETH_EPOCH) % 1461;
-            const n = (r % 365) + 365 * Math.floor(r / 1460);
-            const year = 4 * Math.floor((jdn - ETH_EPOCH) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
-            const month = Math.floor(n / 30) + 1;
-            const day = (n % 30) + 1;
-            return { year, month, day };
-        }
-
-        function ethiopianToJDN(year, month, day) {
-            const ETH_EPOCH = 1723856;
-            return (ETH_EPOCH + 365) + 365 * (year - 1) + Math.floor(year / 4) + 30 * month + day - 31;
-        }
-
-        function jdnToGregorian(jdn) {
-            const a = jdn + 32044;
-            const b = Math.floor((4 * a + 3) / 146097);
-            const c = a - Math.floor((146097 * b) / 4);
-            const d = Math.floor((4 * c + 3) / 1461);
-            const e = c - Math.floor((1461 * d) / 4);
-            const m = Math.floor((5 * e + 2) / 153);
-            const day = e - Math.floor((153 * m + 2) / 5) + 1;
-            const month = m + 3 - 12 * Math.floor(m / 10);
-            const year = 100 * b + d - 4800 + Math.floor(m / 10);
-            return { year, month, day };
-        }
-
-        function getTodayEthiopian() {
-            const now = new Date();
-            const jdn = gregorianToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate());
-            return jdnToEthiopian(jdn);
-        }
-
-        function formatEthiopianDate(ethDate) {
-            const monthName = ETHIOPIAN_MONTHS[ethDate.month - 1] || '';
-            return `${monthName} ${ethDate.day}, ${ethDate.year} E.C.`;
-        }
-
-        function ethDateToKey(ethDate) {
-            return `${ethDate.year}-${String(ethDate.month).padStart(2, '0')}-${String(ethDate.day).padStart(2, '0')}`;
-        }
-
-        function keyToEthDate(key) {
-            const [y, m, d] = key.split('-').map(Number);
-            return { year: y, month: m, day: d };
-        }
-
-        function addEthiopianDays(ethDate, delta) {
-            const jdn = ethiopianToJDN(ethDate.year, ethDate.month, ethDate.day) + delta;
-            return jdnToEthiopian(jdn);
-        }
-
-        // App State
-        let allSales = [];
-        let savedClosings = [];
-        let selectedEthDate = getTodayEthiopian();
-        let selectedPaymentMethod = 'Cash';
-        let pendingDelete = null; // { type: 'sale' | 'closing', id: string }
-        let toastTimeout = null;
-        let savedBannerTimeout = null;
-        let isSyncing = false;
-
-        // DOM Elements
-        const langEnBtn = document.getElementById('langEnBtn');
-        const langAmBtn = document.getElementById('langAmBtn');
-        const connDot = document.getElementById('connDot');
-        const connStatusText = document.getElementById('connStatusText');
-        const pendingSyncText = document.getElementById('pendingSyncText');
-        const syncNowBtn = document.getElementById('syncNowBtn');
-        const syncNowBtnText = document.getElementById('syncNowBtnText');
-        const syncIcon = document.getElementById('syncIcon');
-        const openLivePreviewBtn = document.getElementById('openLivePreviewBtn');
-        const openLivePreviewBtnText = document.getElementById('openLivePreviewBtnText');
-        const savedBanner = document.getElementById('savedBanner');
-        const savedBannerText = document.getElementById('savedBannerText');
-        const livePreviewModal = document.getElementById('livePreviewModal');
-        const livePreviewTitle = document.getElementById('livePreviewTitle');
-        const livePreviewDate = document.getElementById('livePreviewDate');
-        const livePreviewBody = document.getElementById('livePreviewBody');
-        const closeLivePreviewBtn = document.getElementById('closeLivePreviewBtn');
-        const closeLivePreviewFooterBtn = document.getElementById('closeLivePreviewFooterBtn');
-        const previewCopyBtn = document.getElementById('previewCopyBtn');
-        const ethMonthSelect = document.getElementById('ethMonthSelect');
-        const ethDaySelect = document.getElementById('ethDaySelect');
-        const ethYearSelect = document.getElementById('ethYearSelect');
-        const prevDayBtn = document.getElementById('prevDayBtn');
-        const nextDayBtn = document.getElementById('nextDayBtn');
-        const goTodayBtn = document.getElementById('goTodayBtn');
-
-        const summaryDateLabel = document.getElementById('summaryDateLabel');
-        const summaryDateBadge = document.getElementById('summaryDateBadge');
-        const totalAmountDisplay = document.getElementById('totalAmountDisplay');
-        const totalSalesCountDisplay = document.getElementById('totalSalesCountDisplay');
-        const totalItemsDisplay = document.getElementById('totalItemsDisplay');
-        const totalCashDisplay = document.getElementById('totalCashDisplay');
-        const totalTransferDisplay = document.getElementById('totalTransferDisplay');
-
-        const saleForm = document.getElementById('saleForm');
-        const itemNameInput = document.getElementById('itemName');
-        const itemSuggestions = document.getElementById('itemSuggestions');
-        const quantityInput = document.getElementById('quantity');
-        const qtyMinusBtn = document.getElementById('qtyMinus');
-        const qtyPlusBtn = document.getElementById('qtyPlus');
-        const unitPriceInput = document.getElementById('unitPrice');
-        const liveSubtotalPreview = document.getElementById('liveSubtotalPreview');
-        const btnCash = document.getElementById('btnCash');
-        const btnTransfer = document.getElementById('btnTransfer');
-
-        const searchInput = document.getElementById('searchInput');
-        const salesList = document.getElementById('salesList');
-        const entryCountBadge = document.getElementById('entryCountBadge');
-
-        const copySummaryBtn = document.getElementById('copySummaryBtn');
-        const exportCsvBtn = document.getElementById('exportCsvBtn');
-
-        // Closing elements
-        const closingDateBadge = document.getElementById('closingDateBadge');
-        const closingCashDisplay = document.getElementById('closingCashDisplay');
-        const closingTelebirrDisplay = document.getElementById('closingTelebirrDisplay');
-        const closingCountDisplay = document.getElementById('closingCountDisplay');
-        const closingGrandTotalDisplay = document.getElementById('closingGrandTotalDisplay');
-        const closingNoteInput = document.getElementById('closingNoteInput');
-        const saveClosingBtn = document.getElementById('saveClosingBtn');
-        const savedSummariesCount = document.getElementById('savedSummariesCount');
-        const savedSummariesList = document.getElementById('savedSummariesList');
-
-        const deleteModal = document.getElementById('deleteModal');
-        const deleteModalTitle = document.getElementById('deleteModalTitle');
-        const deleteModalDesc = document.getElementById('deleteModalDesc');
-        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-
-        const toast = document.getElementById('toast');
-        const toastContent = document.getElementById('toastContent');
-
-        /**
-         * Update payment method toggle button styles
-         */
-        function setPaymentMethod(method) {
-            selectedPaymentMethod = method;
-            if (method === 'Cash') {
-                btnCash.className = 'payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-tealbrand-50 border-tealbrand-600 text-tealbrand-700';
-                btnTransfer.className = 'payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
-            } else {
-                btnTransfer.className = 'payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-brand-50 border-brand-600 text-brand-700';
-                btnCash.className = 'payment-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 font-bold text-sm transition cursor-pointer bg-white border-slate-200 text-slate-600 hover:bg-slate-50';
-            }
-        }
-
-        /**
-         * Update live line total preview inside the Add Sale button
-         */
-        function updateLiveSubtotal() {
-            const qty = parseInt(quantityInput.value, 10) || 0;
-            const price = parseFloat(unitPriceInput.value) || 0;
-            if (qty > 0 && price > 0) {
-                liveSubtotalPreview.textContent = `• ${formatETB(qty * price)} ${t().etb}`;
-                liveSubtotalPreview.classList.remove('hidden');
-            } else {
-                liveSubtotalPreview.classList.add('hidden');
-            }
-        }
-
-        /**
-         * Apply current language translations to all static UI elements
-         */
-        function applyLanguageUI() {
-            const dict = t();
-            document.documentElement.lang = currentLang;
-            document.title = dict.pageTitle;
-
-            // Active language toggle pill
-            if (currentLang === 'en') {
-                langEnBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-brand-700 text-white shadow-sm';
-                langAmBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100';
-            } else {
-                langAmBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-brand-700 text-white shadow-sm';
-                langEnBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100';
-            }
-
-            document.getElementById('appTitle').textContent = dict.appTitle;
-            document.getElementById('appSubtitle').textContent = dict.appSubtitle;
-            goTodayBtn.textContent = dict.today;
-
-            document.getElementById('labelTotalSales').textContent = dict.totalSales;
-            document.getElementById('labelItemsSold').textContent = dict.itemsSold;
-            document.getElementById('labelCash').textContent = dict.cash;
-            document.getElementById('labelTelebirr').textContent = dict.telebirr;
-
-            document.getElementById('formHeading').textContent = dict.formHeading;
-            document.getElementById('labelItemName').textContent = dict.itemName;
-            itemNameInput.placeholder = dict.itemPlaceholder;
-            document.getElementById('labelQty').textContent = dict.qty;
-            document.getElementById('labelUnitPrice').textContent = dict.unitPrice;
-            document.getElementById('labelPaymentMethod').textContent = dict.paymentMethod;
-            document.getElementById('btnCashText').textContent = dict.cash;
-            document.getElementById('btnTransferText').textContent = dict.telebirr;
-            document.getElementById('addSaleBtnText').textContent = dict.addSale;
-            savedBannerText.textContent = dict.savedBanner;
-            openLivePreviewBtnText.textContent = dict.livePreviewBtn;
-            livePreviewTitle.textContent = dict.livePreviewTitle;
-            previewCopyBtn.textContent = dict.copySummary;
-            closeLivePreviewFooterBtn.textContent = dict.close;
-            syncNowBtnText.textContent = isSyncing ? dict.syncing : dict.syncNow;
-
-            document.getElementById('copySummaryBtnText').textContent = dict.copySummary;
-            document.getElementById('exportCsvBtnText').textContent = dict.exportCsv;
-            document.getElementById('salesListHeading').textContent = dict.salesList;
-            searchInput.placeholder = dict.searchPlaceholder;
-
-            document.getElementById('closingHeading').textContent = dict.closingHeading;
-            document.getElementById('labelClosingGrandTotal').textContent = dict.closingGrandTotal;
-            document.getElementById('labelClosingCash').textContent = dict.closingCash;
-            document.getElementById('labelClosingTelebirr').textContent = dict.closingTelebirr;
-            document.getElementById('labelClosingCount').textContent = dict.closingCount;
-            document.getElementById('labelClosingNote').textContent = dict.closingNoteLabel;
-            closingNoteInput.placeholder = dict.closingNotePlaceholder;
-            document.getElementById('saveClosingBtnText').textContent = dict.closeDayBtn;
-            document.getElementById('savedSummariesHeading').textContent = dict.savedSummaries;
-
-            cancelDeleteBtn.textContent = dict.cancel;
-            confirmDeleteBtn.textContent = dict.delete;
-
-            populateEthiopianSelectors();
-            updateLiveSubtotal();
-            updateSyncStatusUI();
-            render();
-        }
-        function getPendingCounts() {
-            const pendingSales = allSales.filter(s => s.syncStatus !== 'synced');
-            const pendingClosings = savedClosings.filter(c => c.syncStatus !== 'synced');
-            return { pendingSales, pendingClosings, total: pendingSales.length + pendingClosings.length };
-        }
-
-        function updateSyncStatusUI() {
-            const dict = t();
-            const isOnline = navigator.onLine;
-            const { total } = getPendingCounts();
-
-            if (isOnline) {
-                connDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
-                connStatusText.textContent = dict.online;
-            } else {
-                connDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
-                connStatusText.textContent = dict.offline;
-            }
-
-            pendingSyncText.textContent = total > 0 ? dict.pendingSync(total) : dict.allSynced;
-            syncNowBtnText.textContent = isSyncing ? dict.syncing : dict.syncNow;
-            if (isSyncing) {
-                syncIcon.classList.add('animate-spin');
-            } else {
-                syncIcon.classList.remove('animate-spin');
-            }
-        }
-
-        function showSavedBanner() {
-            if (savedBannerTimeout) clearTimeout(savedBannerTimeout);
-            savedBannerText.textContent = t().savedBanner;
-            savedBanner.classList.remove('hidden');
-            savedBannerTimeout = setTimeout(() => {
-                savedBanner.classList.add('hidden');
-            }, 2500);
-        }
-
-        async function runAutoSync(manual = false) {
-            const dict = t();
-            const { pendingSales, pendingClosings, total } = getPendingCounts();
-
-            if (!navigator.onLine) {
-                updateSyncStatusUI();
-                if (manual) showToast(dict.syncOfflineToast, 'error');
-                return;
-            }
-            if (total === 0) {
-                updateSyncStatusUI();
-                if (manual) showToast(dict.syncNothingToast);
-                return;
-            }
-            if (typeof window.uploadPendingToFirestore !== 'function') {
-                updateSyncStatusUI();
-                if (manual) showToast(dict.syncOfflineToast, 'error');
-                return;
-            }
-
-            isSyncing = true;
-            updateSyncStatusUI();
-
-            try {
-                const res = await window.uploadPendingToFirestore(pendingSales, pendingClosings);
-                let syncedCount = 0;
-
-                if (res && res.syncedSaleIds && res.syncedSaleIds.length > 0) {
-                    const idSet = new Set(res.syncedSaleIds);
-                    allSales = allSales.map(s => idSet.has(s.id) ? { ...s, syncStatus: 'synced' } : s);
-                    saveSales();
-                    syncedCount += res.syncedSaleIds.length;
-                }
-                if (res && res.syncedClosingKeys && res.syncedClosingKeys.length > 0) {
-                    const keySet = new Set(res.syncedClosingKeys);
-                    savedClosings = savedClosings.map(c => keySet.has(c.ethDateKey) ? { ...c, syncStatus: 'synced' } : c);
-                    saveClosings();
-                    syncedCount += res.syncedClosingKeys.length;
-                }
-
-                if (syncedCount > 0) {
-                    showToast(dict.syncDoneToast(syncedCount));
-                } else if (manual) {
-                    showToast(dict.syncOfflineToast, 'error');
-                }
-            } catch (e) {
-                if (manual) showToast(dict.syncOfflineToast, 'error');
-            } finally {
-                isSyncing = false;
-                updateSyncStatusUI();
-                render();
-            }
-        }
-
-        window.triggerAutoSync = () => runAutoSync(false);
-
-        function openLivePreviewModal() {
-            const dict = t();
-            const daySales = getSalesForSelectedDate();
-            const formattedDate = formatEthiopianDate(selectedEthDate);
-            livePreviewDate.textContent = formattedDate;
-
-            let totalAmount = 0;
-            let totalItems = 0;
-            let totalCash = 0;
-            let totalTransfer = 0;
-
-            daySales.forEach(s => {
-                const sub = s.quantity * s.unitPrice;
-                totalAmount += sub;
-                totalItems += s.quantity;
-                if (s.paymentMethod === 'Cash') totalCash += sub;
-                else totalTransfer += sub;
-            });
-
-            const itemsHtml = daySales.length === 0
-                ? `<p class="text-sm text-slate-400 text-center py-6">${dict.noSalesYet}</p>`
-                : [...daySales].sort((a, b) => b.timestamp - a.timestamp).map(s => {
-                    const sub = s.quantity * s.unitPrice;
-                    const payLabel = s.paymentMethod === 'Cash' ? dict.cash : dict.telebirr;
-                    return `
-                        <div class="flex items-center justify-between gap-2 py-2.5 border-b border-slate-100 last:border-b-0">
-                            <div class="min-w-0">
-                                <div class="text-sm font-bold text-slate-900 truncate">${escapeHTML(s.itemName)}</div>
-                                <div class="text-[11px] text-slate-500">${s.quantity} × ${formatETB(s.unitPrice)} ${dict.etb} • ${escapeHTML(payLabel)} • ${escapeHTML(s.time)}</div>
-                            </div>
-                            <div class="text-sm font-extrabold text-slate-900 shrink-0">${formatETB(sub)} ${dict.etb}</div>
-                        </div>
-                    `;
-                }).join('');
-
-            livePreviewBody.innerHTML = `
-                <div class="bg-brand-50 rounded-2xl p-4 border border-brand-200 text-center">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700">${dict.closingGrandTotal}</div>
-                    <div class="text-3xl font-extrabold text-brand-900 mt-1">${formatETB(totalAmount)} ${dict.etb}</div>
-                </div>
-                <div class="grid grid-cols-2 gap-2 text-center">
-                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-                        <div class="text-[11px] text-slate-500">${dict.totalSales}</div>
-                        <div class="text-base font-extrabold text-slate-900">${daySales.length}</div>
-                    </div>
-                    <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-                        <div class="text-[11px] text-slate-500">${dict.itemsSold}</div>
-                        <div class="text-base font-extrabold text-slate-900">${totalItems}</div>
-                    </div>
-                    <div class="bg-tealbrand-50 rounded-xl p-2.5 border border-tealbrand-200/70">
-                        <div class="text-[11px] text-tealbrand-700">${dict.cash}</div>
-                        <div class="text-sm font-extrabold text-tealbrand-800">${formatETB(totalCash)} ${dict.etb}</div>
-                    </div>
-                    <div class="bg-brand-50 rounded-xl p-2.5 border border-brand-200/70">
-                        <div class="text-[11px] text-brand-700">${dict.telebirr}</div>
-                        <div class="text-sm font-extrabold text-brand-800">${formatETB(totalTransfer)} ${dict.etb}</div>
-                    </div>
-                </div>
-                <div>
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">${dict.salesList}</h4>
-                    <div class="bg-white rounded-xl border border-slate-200/80 px-3.5">${itemsHtml}</div>
-                </div>
-            `;
-
-            livePreviewModal.classList.remove('hidden');
-            livePreviewModal.classList.add('flex');
-        }
-
-        function closeLivePreviewModal() {
-            livePreviewModal.classList.add('hidden');
-            livePreviewModal.classList.remove('flex');
-        }
-
-        /**
-         * Display a temporary toast notification
-         */
-        function showToast(message, type = 'success') {
-            if (toastTimeout) clearTimeout(toastTimeout);
-            const dotColor = type === 'error' ? 'bg-red-400' : 'bg-tealbrand-400';
-            toastContent.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor}"></span><span>${escapeHTML(message)}</span>`;
-            toast.classList.remove('hidden');
-            toast.classList.add('toast-enter');
-
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('toast-enter');
-            }, 2400);
-        }
-
-        /**
-         * Get sales filtered by the currently selected Ethiopian date
-         */
-        function getSalesForSelectedDate() {
-            const key = ethDateToKey(selectedEthDate);
-            return allSales.filter(sale => sale.ethDateKey === key);
-        }
-
-        /**
-         * Render Summary Card, Daily Closing, Saved Summaries, and Sales List
-         */
-        function render() {
-            syncEthiopianSelectors();
-            updateItemSuggestions();
-
-            const dict = t();
-            const todayEth = getTodayEthiopian();
-            const isToday = ethDateToKey(selectedEthDate) === ethDateToKey(todayEth);
-            const formattedDate = formatEthiopianDate(selectedEthDate);
-
-            summaryDateLabel.textContent = isToday ? dict.todayRevenue : dict.selectedRevenue;
-            summaryDateBadge.textContent = formattedDate;
-            closingDateBadge.textContent = formattedDate;
-
-            const daySales = getSalesForSelectedDate();
-
-            // Calculate totals
-            let totalAmount = 0;
-            let totalItems = 0;
-            let totalCash = 0;
-            let totalTransfer = 0;
-
-            daySales.forEach(s => {
-                const sub = s.quantity * s.unitPrice;
-                totalAmount += sub;
-                totalItems += s.quantity;
-                if (s.paymentMethod === 'Cash') {
-                    totalCash += sub;
-                } else {
-                    totalTransfer += sub;
-                }
-            });
-
-            const salesCount = daySales.length;
-
-            // Top summary card
-            totalAmountDisplay.textContent = formatETB(totalAmount);
-            totalSalesCountDisplay.textContent = salesCount;
-            totalItemsDisplay.textContent = totalItems;
-            totalCashDisplay.textContent = `${formatETB(totalCash)} ${dict.etb}`;
-            totalTransferDisplay.textContent = `${formatETB(totalTransfer)} ${dict.etb}`;
-
-            // Closing section auto-calculated summary
-            closingCashDisplay.textContent = `${formatETB(totalCash)} ${dict.etb}`;
-            closingTelebirrDisplay.textContent = `${formatETB(totalTransfer)} ${dict.etb}`;
-            closingCountDisplay.textContent = salesCount;
-            closingGrandTotalDisplay.textContent = `${formatETB(totalAmount)} ${dict.etb}`;
-
-            // Filter by search query
-            const query = searchInput.value.trim().toLowerCase();
-            const visibleSales = daySales.filter(s =>
-                s.itemName.toLowerCase().includes(query)
-            );
-
-            entryCountBadge.textContent = `${visibleSales.length} ${visibleSales.length === 1 ? dict.saleSingular : dict.salePlural}`;
-
-            // Render sales list
-            if (visibleSales.length === 0) {
-                salesList.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
-                        </div>
-                        <p class="text-sm font-semibold text-slate-700">${query ? dict.noMatchingItems : dict.noSalesYet}</p>
-                        <p class="text-xs text-slate-400 mt-1">${query ? dict.tryDifferentSearch : dict.addFirstSale}</p>
-                    </div>
-                `;
-            } else {
-                const sorted = [...visibleSales].sort((a, b) => b.timestamp - a.timestamp);
-                salesList.innerHTML = sorted.map(sale => {
-                    const total = sale.quantity * sale.unitPrice;
-                    const isCash = sale.paymentMethod === 'Cash';
-                    const badgeClass = isCash
-                        ? 'bg-tealbrand-50 text-tealbrand-700 border-tealbrand-200'
-                        : 'bg-brand-50 text-brand-700 border-brand-200';
-                    const badgeLabel = isCash ? dict.cash : dict.telebirr;
-                    const isSynced = sale.syncStatus === 'synced';
-                    const syncBadge = isSynced
-                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">✓ ${dict.syncedBadge}</span>`
-                        : `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">⏱ ${dict.pendingBadge}</span>`;
-
-                    return `
-                        <article class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 flex items-start justify-between gap-3 transition hover:border-slate-300">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center flex-wrap gap-2">
-                                    <h3 class="font-bold text-slate-900 text-base truncate">${escapeHTML(sale.itemName)}</h3>
-                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">
-                                        ${escapeHTML(badgeLabel)}
-                                    </span>
-                                    ${syncBadge}
-                                </div>
-
-                                <div class="text-xs text-slate-500 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                                    <span class="font-semibold text-slate-700">${sale.quantity} × ${formatETB(sale.unitPrice)} ${dict.etb}</span>
-                                    <span>•</span>
-                                    <span>${escapeHTML(sale.time)}</span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-col items-end justify-between shrink-0 gap-2">
-                                <div class="text-right">
-                                    <div class="text-base font-extrabold text-slate-900">${formatETB(total)}</div>
-                                    <div class="text-[10px] font-semibold text-slate-400 uppercase">${dict.etb}</div>
-                                </div>
-                                <button 
-                                    type="button" 
-                                    onclick="openDeleteModal('${sale.id}')"
-                                    aria-label="${dict.delete} ${escapeHTML(sale.itemName)}"
-                                    class="p-2 -mr-1.5 -mb-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 active:bg-red-100 transition"
-                                >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                                </button>
-                            </div>
-                        </article>
-                    `;
-                }).join('');
-            }
-
-            renderSavedSummaries();
-        }
-
-        /**
-         * Render Saved Daily Closing Summaries
-         */
-        function renderSavedSummaries() {
-            const dict = t();
-            savedSummariesCount.textContent = `${savedClosings.length} ${savedClosings.length === 1 ? dict.daySingular : dict.dayPlural}`;
-
-            if (savedClosings.length === 0) {
-                savedSummariesList.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">${dict.noClosingsYet}</p>`;
-                return;
-            }
-
-            const sorted = [...savedClosings].sort((a, b) => b.ethDateKey.localeCompare(a.ethDateKey));
-
-            savedSummariesList.innerHTML = sorted.map(c => {
-                const dateLabel = formatEthiopianDate(keyToEthDate(c.ethDateKey));
-                return `
-                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-xs font-bold text-slate-800 block">${escapeHTML(dateLabel)}</span>
-                            <div class="flex items-center flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-600 mt-1">
-                                <span>${dict.totalSales}: <strong class="text-slate-800">${c.salesCount}</strong></span>
-                                <span>${dict.cash}: <strong class="text-tealbrand-700">${formatETB(c.cashTotal)}</strong></span>
-                                <span>${dict.telebirr}: <strong class="text-brand-700">${formatETB(c.telebirrTotal)}</strong></span>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-sm font-extrabold text-brand-900 bg-brand-50 border border-brand-200 px-2.5 py-1 rounded-lg">${formatETB(c.grandTotal)} ${dict.etb}</span>
-                            <button 
-                                type="button" 
-                                onclick="openDeleteClosingModal('${c.ethDateKey}')"
-                                aria-label="${dict.delete} ${escapeHTML(dateLabel)}"
-                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 active:bg-red-100 transition"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    ${c.note ? `<p class="text-[11px] text-slate-500 italic">${escapeHTML(c.note)}</p>` : ''}
-                </div>
-            `;
-            }).join('');
-        }
-
-        /**
-         * Save or update daily closing summary for selected Ethiopian date
-         */
-        function saveDailyClosing() {
-            const key = ethDateToKey(selectedEthDate);
-            const label = formatEthiopianDate(selectedEthDate);
-            const daySales = getSalesForSelectedDate();
-
-            let cashTotal = 0;
-            let telebirrTotal = 0;
-            let totalItems = 0;
-
-            daySales.forEach(s => {
-                const sub = s.quantity * s.unitPrice;
-                totalItems += s.quantity;
-                if (s.paymentMethod === 'Cash') cashTotal += sub;
-                else telebirrTotal += sub;
-            });
-
-            const grandTotal = cashTotal + telebirrTotal;
-            const note = closingNoteInput.value.trim();
-
-            const entry = {
-                ethDateKey: key,
-                ethDateLabel: label,
-                salesCount: daySales.length,
-                totalItems,
-                cashTotal,
-                telebirrTotal,
-                grandTotal,
-                note,
-                savedAt: Date.now(),
-                syncStatus: 'pending'
-            };
-
-            const existingIdx = savedClosings.findIndex(c => c.ethDateKey === key);
-            if (existingIdx >= 0) {
-                savedClosings[existingIdx] = entry;
-            } else {
-                savedClosings.push(entry);
-            }
-
-            saveClosings();
-            closingNoteInput.value = '';
-            updateSyncStatusUI();
-            renderSavedSummaries();
-            showToast(t().closingSavedToast(label));
-            runAutoSync(false);
-        }
-
-            saveClosings();
-            closingNoteInput.value = '';
-            renderSavedSummaries();
-            showToast(t().closingSavedToast(label));
-        }
-
-        /**
-         * Open the custom delete confirmation modal for a sale
-         */
-        window.openDeleteModal = function(id) {
-            const sale = allSales.find(s => s.id === id);
-            if (!sale) return;
-            pendingDelete = { type: 'sale', id };
-            deleteModalTitle.textContent = t().deleteSaleTitle;
-            deleteModalDesc.textContent = t().deleteSaleDesc(sale.itemName);
-            deleteModal.classList.remove('hidden');
-            deleteModal.classList.add('flex');
-        };
-
-        /**
-         * Open the custom delete confirmation modal for a saved daily summary
-         */
-        window.openDeleteClosingModal = function(ethDateKey) {
-            const closing = savedClosings.find(c => c.ethDateKey === ethDateKey);
-            if (!closing) return;
-            const dateLabel = formatEthiopianDate(keyToEthDate(ethDateKey));
-            pendingDelete = { type: 'closing', id: ethDateKey };
-            deleteModalTitle.textContent = t().deleteClosingTitle;
-            deleteModalDesc.textContent = t().deleteClosingDesc(dateLabel);
-            deleteModal.classList.remove('hidden');
-            deleteModal.classList.add('flex');
-        };
-
-        function closeDeleteModal() {
-            pendingDelete = null;
-            deleteModal.classList.add('hidden');
-            deleteModal.classList.remove('flex');
-        }
-
-        /**
-         * Copy a neat daily summary to clipboard using Ethiopian date & active language
-         */
-        function copySummary() {
-            const dict = t();
-            const daySales = getSalesForSelectedDate();
-            if (daySales.length === 0) {
-                showToast(dict.noSalesToCopy, 'error');
-                return;
-            }
-
-            const ethLabel = formatEthiopianDate(selectedEthDate);
-            let totalAmount = 0;
-            let totalItems = 0;
-            let totalCash = 0;
-            let totalTransfer = 0;
-
-            const lines = [];
-            daySales.forEach((s, idx) => {
-                const sub = s.quantity * s.unitPrice;
-                totalAmount += sub;
-                totalItems += s.quantity;
-                if (s.paymentMethod === 'Cash') totalCash += sub;
-                else totalTransfer += sub;
-
-                const payShort = s.paymentMethod === 'Cash' ? dict.cash : dict.telebirr;
-                lines.push(`${idx + 1}. ${s.itemName} (${s.quantity} x ${formatETB(s.unitPrice)}) = ${formatETB(sub)} ${dict.etb} (${payShort})`);
-            });
-
-            const summaryText = [
-                dict.summaryHeader(ethLabel),
-                `--------------------------`,
-                ...lines,
-                `--------------------------`,
-                `${dict.summarySalesCount}: ${daySales.length}`,
-                `${dict.summaryItemsSold}: ${totalItems}`,
-                `${dict.summaryCash}: ${formatETB(totalCash)} ${dict.etb}`,
-                `${dict.summaryTelebirr}: ${formatETB(totalTransfer)} ${dict.etb}`,
-                `${dict.summaryGrandTotal}: ${formatETB(totalAmount)} ${dict.etb}`
-            ].join('\n');
-
-            // Copy using temporary textarea + execCommand for broad mobile/iFrame support
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = summaryText;
-            tempTextArea.style.position = 'fixed';
-            tempTextArea.style.left = '-9999px';
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            tempTextArea.setSelectionRange(0, 99999);
-
-            try {
-                document.execCommand('copy');
-                showToast(dict.copiedToast);
-            } catch (err) {
-                showToast(dict.copyFailToast, 'error');
-            } finally {
-                document.body.removeChild(tempTextArea);
-            }
-        }
-
-        /**
-         * Export the selected day's sales as a CSV file with Ethiopian date & active language
-         */
-        function exportCSV() {
-            const dict = t();
-            const daySales = getSalesForSelectedDate();
-            if (daySales.length === 0) {
-                showToast(dict.noSalesToExport, 'error');
-                return;
-            }
-
-            const key = ethDateToKey(selectedEthDate);
-            const headers = dict.csvHeaders;
-            const escapeCSV = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-
-            const rows = daySales.map(s => [
-                formatEthiopianDate(keyToEthDate(s.ethDateKey)),
-                s.time,
-                s.itemName,
-                s.quantity,
-                s.unitPrice,
-                s.quantity * s.unitPrice,
-                s.paymentMethod === 'Cash' ? dict.cash : dict.telebirr
-            ].map(escapeCSV).join(','));
-
-            const csvContent = [headers.join(','), ...rows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', `sales_EC_${key}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast(dict.exportedToast(`sales_EC_${key}.csv`));
-        }
-
-        // Event Listeners — Language Toggle
-        langEnBtn.addEventListener('click', () => setLanguage('en'));
-        langAmBtn.addEventListener('click', () => setLanguage('am'));
-
-        // Event Listeners — Offline/Online Sync & Live Summary Preview
-        syncNowBtn.addEventListener('click', () => runAutoSync(true));
-        openLivePreviewBtn.addEventListener('click', openLivePreviewModal);
-        closeLivePreviewBtn.addEventListener('click', closeLivePreviewModal);
-        closeLivePreviewFooterBtn.addEventListener('click', closeLivePreviewModal);
-        previewCopyBtn.addEventListener('click', copySummary);
-        livePreviewModal.addEventListener('click', (e) => {
-            if (e.target === livePreviewModal) closeLivePreviewModal();
-        });
-        window.addEventListener('online', () => {
-            updateSyncStatusUI();
-            runAutoSync(false);
-        });
-        window.addEventListener('offline', () => {
-            updateSyncStatusUI();
-        });
-
-        ethDaySelect.addEventListener('change', () => {
-            selectedEthDate.day = parseInt(ethDaySelect.value, 10);
-            render();
-        });
-
-        ethYearSelect.addEventListener('change', () => {
-            selectedEthDate.year = parseInt(ethYearSelect.value, 10);
-            const maxDays = getEthiopianMonthDays(selectedEthDate.year, selectedEthDate.month);
-            if (selectedEthDate.day > maxDays) selectedEthDate.day = maxDays;
-            render();
-        });
-
-        prevDayBtn.addEventListener('click', () => {
-            selectedEthDate = addEthiopianDays(selectedEthDate, -1);
-            render();
-        });
-
-        nextDayBtn.addEventListener('click', () => {
-            selectedEthDate = addEthiopianDays(selectedEthDate, 1);
-            render();
-        });
-
-        goTodayBtn.addEventListener('click', () => {
-            selectedEthDate = getTodayEthiopian();
-            render();
-        });
-
-        btnCash.addEventListener('click', () => setPaymentMethod('Cash'));
-        btnTransfer.addEventListener('click', () => setPaymentMethod('Telebirr'));
-
-        qtyMinusBtn.addEventListener('click', () => {
-            const current = parseInt(quantityInput.value, 10) || 1;
-            if (current > 1) {
-                quantityInput.value = current - 1;
-                updateLiveSubtotal();
-            }
-        });
-
-        qtyPlusBtn.addEventListener('click', () => {
-            const current = parseInt(quantityInput.value, 10) || 1;
-            quantityInput.value = current + 1;
-            updateLiveSubtotal();
-        });
-
-        quantityInput.addEventListener('input', updateLiveSubtotal);
-        unitPriceInput.addEventListener('input', updateLiveSubtotal);
-
-        saleForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const itemName = itemNameInput.value.trim();
-            const quantity = parseInt(quantityInput.value, 10);
-            const unitPrice = parseFloat(unitPriceInput.value);
-
-            if (!itemName || isNaN(quantity) || quantity < 1 || isNaN(unitPrice) || unitPrice <= 0) {
-                showToast(t().invalidInput, 'error');
-                return;
-            }
-
-            const now = new Date();
-            const timeStr = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
-
-            const newSale = {
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                ethDateKey: ethDateToKey(selectedEthDate),
-                ethDateLabel: formatEthiopianDate(selectedEthDate),
-                time: timeStr,
-                timestamp: now.getTime(),
-                itemName,
-                quantity,
-                unitPrice,
-                paymentMethod: selectedPaymentMethod,
-                syncStatus: 'pending'
-            };
-
-            allSales.push(newSale);
-            saveSales();
-            updateSyncStatusUI();
-            render();
-
-            // Reset form for next quick entry
-            saleForm.reset();
-            quantityInput.value = 1;
-            updateLiveSubtotal();
-            itemNameInput.focus();
-
-            showSavedBanner();
-            showToast(t().addedToast(itemName, formatETB(quantity * unitPrice)));
-            runAutoSync(false);
-        });
-
-        searchInput.addEventListener('input', render);
-        copySummaryBtn.addEventListener('click', copySummary);
-        exportCsvBtn.addEventListener('click', exportCSV);
-        saveClosingBtn.addEventListener('click', saveDailyClosing);
-
-        cancelDeleteBtn.addEventListener('click', closeDeleteModal);
-        confirmDeleteBtn.addEventListener('click', () => {
-            if (pendingDelete) {
-                if (pendingDelete.type === 'sale') {
-                    allSales = allSales.filter(s => s.id !== pendingDelete.id);
-                    saveSales();
-                    render();
-                    showToast(t().deletedSaleToast);
-                } else if (pendingDelete.type === 'closing') {
-                    savedClosings = savedClosings.filter(c => c.ethDateKey !== pendingDelete.id);
-                    saveClosings();
-                    renderSavedSummaries();
-                    showToast(t().deletedClosingToast);
-                }
-            }
-            closeDeleteModal();
-        });
-
-        // Close modal if clicking outside the card
-        deleteModal.addEventListener('click', (e) => {
-            if (e.target === deleteModal) closeDeleteModal();
-        });
-
-        // Initialize App
-        function init() {
-            loadSales();
-            applyLanguageUI();
-            if (navigator.onLine) {
-                runAutoSync(false);
-            }
-        }
-
-        init();
-    </script>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button type="button" class="close-btn" id="closeSettingsModal">×</button>
+      </div>
+      <form id="settingsForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="reportEmailInput" id="lblReportEmail">Report Email Address</label>
+          <input type="email" id="reportEmailInput" placeholder="you@example.com" />
+        </div>
+        <div>
+          <label for="newPasswordInput" id="lblNewPass">New Password (leave blank to keep current)</label>
+          <input type="password" id="newPasswordInput" placeholder="••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const KEYS = {
+      sales: 'dsr_sales_v3',
+      closings: 'dsr_closings_v3',
+      lang: 'dsr_lang_v3',
+      password: 'dsr_password_v3',
+      email: 'dsr_email_v3'
+    };
+
+    const I18N = {
+      en: {
+        appBrand: 'Daily Sale Report',
+        lockTitle: 'Daily Sale',
+        lockSubtitle: 'Enter your password to open your daily sale report.',
+        unlockBtn: 'Unlock',
+        wrongPass: 'Incorrect password. Default is 1234.',
+        resetPass: 'Reset password to default (1234)',
+        resetDone: 'Password reset to 1234',
+        onlineSynced: 'Online • All synced',
+        onlinePending: (n) => `Online • ${n} waiting to sync`,
+        offlinePending: (n) => `Offline • ${n} saved locally`,
+        offlineOk: 'Offline • Saving locally',
+        syncNow: 'Sync Now',
+        syncedToast: (n) => n > 0 ? `Synced ${n} offline item(s)!` : 'Everything is already synced.',
+        todaySalesBtn: "📋 Today's Sales",
+        quickEmailBtn: '✉️ Email Report',
+        dateTitle: 'Ethiopian Date (E.C.)',
+        lblTotalSalesPrice: 'Total Sales Price',
+        lblSalesCount: 'Total Sales',
+        lblItemsSold: 'Items Sold',
+        lblCashTotal: 'Cash',
+        lblTelebirrTotal: 'Telebirr',
+        formTitle: 'Register New Sale',
+        lblItemName: 'Item Name',
+        itemPlaceholder: 'e.g. Brake Pad',
+        lblQty: 'Quantity',
+        lblUnitPrice: 'Unit Price (ETB)',
+        lblLineTotal: 'Total (Qty × Price)',
+        lblPayment: 'Payment Method',
+        cash: 'Cash',
+        telebirr: 'Telebirr',
+        saveSaleBtn: 'Save Sale',
+        savedToast: 'Saved!',
+        actionsTitle: 'Report Actions',
+        copy: 'Copy',
+        email: 'Email',
+        csv: 'CSV',
+        salesListTitle: 'Sold Items',
+        closingTitle: 'Daily Closing Summary',
+        saveClosingBtn: 'Save Daily Closing',
+        closingSaved: 'Daily closing saved!',
+        noSales: 'No sales recorded for this day yet.',
+        noClosings: 'No saved daily closings yet.',
+        synced: '✓ Synced',
+        pending: '⏱ Pending',
+        delete: 'Delete',
+        confirmDelete: 'Delete this item?',
+        copied: 'Summary copied!',
+        settingsTitle: 'Settings',
+        lblReportEmail: 'Report Email Address',
+        lblNewPass: 'New Password (leave blank to keep current)',
+        saveSettingsBtn: 'Save Settings',
+        settingsSaved: 'Settings saved!',
+        langBtn: 'አማርኛ',
+        months: ['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miazia','Ginbot','Sene','Hamle','Nehase','Pagume']
+      },
+      am: {
+        appBrand: 'የዕለት ሽያጭ ሪፖርት',
+        lockTitle: 'የዕለት ሽያጭ',
+        lockSubtitle: 'የዕለት ሽያጭ ሪፖርቱን ለመክፈት የይለፍ ቃል ያስገቡ።',
+        unlockBtn: 'ክፈት',
+        wrongPass: 'የተሳሳተ የይለፍ ቃል ነው። ነባሪው 1234 ነው።',
+        resetPass: 'የይለፍ ቃልን ወደ ነባሪ (1234) መልስ',
+        resetDone: 'የይለፍ ቃል ወደ 1234 ተመልሷል',
+        onlineSynced: 'ኦንላይን • ሁሉም ተመሳስሏል',
+        onlinePending: (n) => `ኦንላይን • ${n} ለመመሳሰል በመጠባበቅ ላይ`,
+        offlinePending: (n) => `ኦፍላይን • ${n} ስልክ ላይ ተቀምጧል`,
+        offlineOk: 'ኦፍላይን • ስልክ ላይ ይቀመጣል',
+        syncNow: 'አሁን አመሳስል',
+        syncedToast: (n) => n > 0 ? `${n} ኦፍላይን ሽያጮች ተመሳስለዋል!` : 'ሁሉም አስቀድሞ ተመሳስሏል።',
+        todaySalesBtn: '📋 የዛሬ ሽያጭ',
+        quickEmailBtn: '✉️ ሪፖርት በኢሜይል',
+        dateTitle: 'የኢትዮጵያ ቀን (ዓ.ም)',
+        lblTotalSalesPrice: 'ጠቅላላ የሽያጭ ዋጋ',
+        lblSalesCount: 'የሽያጭ ብዛት',
+        lblItemsSold: 'የተሸጡ ዕቃዎች',
+        lblCashTotal: 'ጥሬ ገንዘብ (ካሽ)',
+        lblTelebirrTotal: 'ቴሌብር',
+        formTitle: 'አዲስ ሽያጭ መዝግብ',
+        lblItemName: 'የዕቃው ስም',
+        itemPlaceholder: 'ምሳሌ፡ ብሬክ ፓድ',
+        lblQty: 'ብዛት',
+        lblUnitPrice: 'የአንዱ ዋጋ (ብር)',
+        lblLineTotal: 'ጠቅላላ (ብዛት × ዋጋ)',
+        lblPayment: 'የክፍያ ዘዴ',
+        cash: 'ካሽ',
+        telebirr: 'ቴሌብር',
+        saveSaleBtn: 'ሽያጭ አስቀምጥ',
+        savedToast: 'ተቀምጧል!',
+        actionsTitle: 'የሪፖርት አማራጮች',
+        copy: 'ኮፒ',
+        email: 'ኢሜይል',
+        csv: 'CSV',
+        salesListTitle: 'የተሸጡ ዕቃዎች',
+        closingTitle: 'የዕለቱ መዝጊያ ማጠቃለያ',
+        saveClosingBtn: 'የዕለቱን መዝጊያ አስቀምጥ',
+        closingSaved: 'የዕለቱ መዝጊያ ተቀምጧል!',
+        noSales: 'ለዚህ ቀን የተመዘገበ ሽያጭ የለም።',
+        noClosings: 'የተቀመጠ የዕለት መዝጊያ የለም።',
+        synced: '✓ ተመሳስሏል',
+        pending: '⏱ በመጠባበቅ ላይ',
+        delete: 'ሰርዝ',
+        confirmDelete: 'ይህን መረጃ መሰረዝ ይፈልጋሉ?',
+        copied: 'ማጠቃለያው ኮፒ ተደርጓል!',
+        settingsTitle: 'ማስተካከያ',
+        lblReportEmail: 'የሪፖርት ኢሜይል አድራሻ',
+        lblNewPass: 'አዲስ የይለፍ ቃል (ባዶ ከተውት አይቀየርም)',
+        saveSettingsBtn: 'አስቀምጥ',
+        settingsSaved: 'ማስተካከያው ተቀምጧል!',
+        langBtn: 'English',
+        months: ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜን']
+      }
+    };
+
+    // Ethiopian Calendar conversion helpers
+    function isEthLeap(y) { return y % 4 === 3; }
+
+    function gregToJDN(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y2 = y + 4800 - a;
+      const m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+
+    function jdnToEth(jdn) {
+      const r = (jdn - 1723856) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day };
+    }
+
+    function ethToJDN(y, m, d) {
+      return 1723856 + 365 + 365 * (y - 1) + Math.floor(y / 4) + 30 * m + d - 31;
+    }
+
+    function getTodayEth() {
+      const now = new Date();
+      return jdnToEth(gregToJDN(now.getFullYear(), now.getMonth() + 1, now.getDate()));
+    }
+
+    function ethKey(e) {
+      return `${e.year}-${String(e.month).padStart(2,'0')}-${String(e.day).padStart(2,'0')}`;
+    }
+
+    function formatEth(e, lang) {
+      return `${I18N[lang].months[e.month - 1]} ${e.day}, ${e.year}`;
+    }
+
+    // State
+    let lang = localStorage.getItem(KEYS.lang) || 'en';
+    let sales = JSON.parse(localStorage.getItem(KEYS.sales) || '[]');
+    let closings = JSON.parse(localStorage.getItem(KEYS.closings) || '[]');
+    let selectedEth = getTodayEth();
+    let paymentMethod = 'Cash';
+
+    const $ = (id) => document.getElementById(id);
+
+    function getStoredPassword() {
+      const p = (localStorage.getItem(KEYS.password) || '').trim();
+      return p || '1234';
+    }
+
+    function saveData() {
+      localStorage.setItem(KEYS.sales, JSON.stringify(sales));
+      localStorage.setItem(KEYS.closings, JSON.stringify(closings));
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function money(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    // Lock screen
+    $('unlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = $('unlockPassword').value.trim();
+      if (entered === getStoredPassword()) {
+        $('lockError').classList.add('hidden');
+        $('unlockPassword').value = '';
+        $('lockScreen').classList.add('hidden');
+        $('appShell').classList.remove('hidden');
+        renderAll();
+      } else {
+        $('lockError').textContent = I18N[lang].wrongPass;
+        $('lockError').classList.remove('hidden');
+      }
+    });
+
+    $('resetPassBtn').addEventListener('click', () => {
+      localStorage.setItem(KEYS.password, '1234');
+      $('lockError').classList.add('hidden');
+      $('unlockPassword').value = '1234';
+      showToast(I18N[lang].resetDone);
+    });
+
+    $('lockAppBtn').addEventListener('click', () => {
+      $('appShell').classList.add('hidden');
+      $('lockScreen').classList.remove('hidden');
+    });
+
+    // Date pickers
+    function populateDateSelects() {
+      const today = getTodayEth();
+      const ySel = $('ethYear');
+      const mSel = $('ethMonth');
+      const dSel = $('ethDay');
+
+      ySel.innerHTML = '';
+      for (let y = today.year - 5; y <= today.year + 2; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        if (y === selectedEth.year) opt.selected = true;
+        ySel.appendChild(opt);
+      }
+
+      mSel.innerHTML = '';
+      I18N[lang].months.forEach((m, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx + 1;
+        opt.textContent = m;
+        if (idx + 1 === selectedEth.month) opt.selected = true;
+        mSel.appendChild(opt);
+      });
+
+      const maxDays = selectedEth.month === 13 ? (isEthLeap(selectedEth.year) ? 6 : 5) : 30;
+      if (selectedEth.day > maxDays) selectedEth.day = maxDays;
+      dSel.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        if (d === selectedEth.day) opt.selected = true;
+        dSel.appendChild(opt);
+      }
+    }
+
+    $('ethYear').addEventListener('change', (e) => { selectedEth.year = +e.target.value; populateDateSelects(); renderAll(); });
+    $('ethMonth').addEventListener('change', (e) => { selectedEth.month = +e.target.value; populateDateSelects(); renderAll(); });
+    $('ethDay').addEventListener('change', (e) => { selectedEth.day = +e.target.value; renderAll(); });
+
+    $('prevDayBtn').addEventListener('click', () => {
+      selectedEth = jdnToEth(ethToJDN(selectedEth.year, selectedEth.month, selectedEth.day) - 1);
+      populateDateSelects(); renderAll();
+    });
+    $('nextDayBtn').addEventListener('click', () => {
+      selectedEth = jdnToEth(ethToJDN(selectedEth.year, selectedEth.month, selectedEth.day) + 1);
+      populateDateSelects(); renderAll();
+    });
+
+    // Payment method toggle
+    function setPayment(method) {
+      paymentMethod = method;
+      $('payCashBtn').className = 'pay-option' + (method === 'Cash' ? ' active-cash' : '');
+      $('payTelebirrBtn').className = 'pay-option' + (method === 'Telebirr' ? ' active-telebirr' : '');
+    }
+    $('payCashBtn').addEventListener('click', () => setPayment('Cash'));
+    $('payTelebirrBtn').addEventListener('click', () => setPayment('Telebirr'));
+
+    // Live calculation
+    function updateLiveTotal() {
+      const q = parseFloat($('itemQty').value) || 0;
+      const p = parseFloat($('unitPrice').value) || 0;
+      $('liveTotalValue').textContent = `${money(q * p)} ETB`;
+    }
+    $('itemQty').addEventListener('input', updateLiveTotal);
+    $('unitPrice').addEventListener('input', updateLiveTotal);
+
+    // Add sale
+    $('saleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = $('itemName').value.trim();
+      const qty = parseFloat($('itemQty').value);
+      const unitPrice = parseFloat($('unitPrice').value);
+      if (!name || !qty || qty <= 0 || isNaN(unitPrice) || unitPrice < 0) return;
+
+      const total = qty * unitPrice;
+      const online = navigator.onLine;
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        dateKey: ethKey(selectedEth),
+        dateLabel: formatEth(selectedEth, 'en'),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        name,
+        qty,
+        unitPrice,
+        total,
+        payment: paymentMethod,
+        syncStatus: online ? 'synced' : 'pending'
+      };
+
+      sales.unshift(entry);
+      saveData();
+      $('itemName').value = '';
+      $('itemQty').value = '';
+      $('unitPrice').value = '';
+      updateLiveTotal();
+      showToast(I18N[lang].savedToast);
+      renderAll();
+    });
+
+    // Sync offline items
+    function syncPending() {
+      if (!navigator.onLine) {
+        showToast(I18N[lang].offlineOk);
+        return;
+      }
+      let count = 0;
+      sales.forEach(s => { if (s.syncStatus !== 'synced') { s.syncStatus = 'synced'; count++; } });
+      closings.forEach(c => { if (c.syncStatus !== 'synced') { c.syncStatus = 'synced'; count++; } });
+      saveData();
+      renderAll();
+      showToast(I18N[lang].syncedToast(count));
+    }
+    $('syncNowBtn').addEventListener('click', syncPending);
+    window.addEventListener('online', () => { syncPending(); });
+    window.addEventListener('offline', () => { renderStatus(); });
+
+    function renderStatus() {
+      const t = I18N[lang];
+      const pending = sales.filter(s => s.syncStatus !== 'synced').length + closings.filter(c => c.syncStatus !== 'synced').length;
+      const bar = $('statusBar');
+      if (navigator.onLine) {
+        bar.className = 'status-bar status-online';
+        $('statusText').textContent = pending > 0 ? t.onlinePending(pending) : t.onlineSynced;
+        $('syncNowBtn').disabled = pending === 0;
+      } else {
+        bar.className = 'status-bar status-offline';
+        $('statusText').textContent = pending > 0 ? t.offlinePending(pending) : t.offlineOk;
+        $('syncNowBtn').disabled = true;
+      }
+      $('syncNowBtn').textContent = t.syncNow;
+    }
+
+    // Build report text
+    function buildReportText(ethObj) {
+      const key = ethKey(ethObj);
+      const list = sales.filter(s => s.dateKey === key);
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const qty = list.reduce((a, s) => a + s.qty, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+      const lines = [
+        `${I18N[lang].appBrand} - ${formatEth(ethObj, lang)}`,
+        `------------------------`,
+        `${I18N[lang].lblTotalSalesPrice}: ${money(total)} ETB`,
+        `${I18N[lang].lblSalesCount}: ${list.length} | ${I18N[lang].lblItemsSold}: ${qty}`,
+        `${I18N[lang].lblCashTotal}: ${money(cash)} ETB`,
+        `${I18N[lang].lblTelebirrTotal}: ${money(tele)} ETB`,
+        `------------------------`
+      ];
+      list.forEach((s, i) => {
+        lines.push(`${i+1}. ${s.name} — ${s.qty} × ${money(s.unitPrice)} = ${money(s.total)} ETB (${s.payment === 'Cash' ? I18N[lang].cash : I18N[lang].telebirr})`);
+      });
+      return lines.join('\n');
+    }
+
+    function sendEmailReport(ethObj) {
+      const to = (localStorage.getItem(KEYS.email) || '').trim();
+      const subject = encodeURIComponent(`${I18N[lang].appBrand} - ${formatEth(ethObj, lang)}`);
+      const body = encodeURIComponent(buildReportText(ethObj));
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+    }
+
+    function copyReport(ethObj) {
+      const text = buildReportText(ethObj);
+      navigator.clipboard?.writeText(text).then(() => showToast(I18N[lang].copied)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(I18N[lang].copied);
+      });
+    }
+
+    $('copyReportBtn').addEventListener('click', () => copyReport(selectedEth));
+    $('emailReportBtn').addEventListener('click', () => sendEmailReport(selectedEth));
+    $('quickEmailBtn').addEventListener('click', () => sendEmailReport(getTodayEth()));
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const header = 'Date (E.C.),Time,Item Name,Quantity,Unit Price,Total (ETB),Payment,Sync Status\n';
+      const rows = list.map(s => `"${formatEth(selectedEth,'en')}","${s.time}","${s.name.replace(/"/g,'""')}",${s.qty},${s.unitPrice},${s.total},"${s.payment}","${s.syncStatus}"`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-sale-report-${key}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Today's Sales modal
+    function openTodayModal() {
+      const t = I18N[lang];
+      const todayEth = getTodayEth();
+      const key = ethKey(todayEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+
+      $('todayModalTitle').textContent = `${t.todaySalesBtn.replace('📋 ','')} (${formatEth(todayEth, lang)})`;
+      $('todayModalSummary').innerHTML = `
+        <div class="stat-box highlight"><div class="stat-label">${t.lblTotalSalesPrice}</div><div class="stat-value">${money(total)} ETB</div></div>
+        <div class="stat-box"><div class="stat-label">${t.lblCashTotal}</div><div class="stat-value">${money(cash)} ETB</div></div>
+        <div class="stat-box"><div class="stat-label">${t.lblTelebirrTotal}</div><div class="stat-value">${money(tele)} ETB</div></div>
+      `;
+      $('todayModalList').innerHTML = list.length ? list.map(renderSaleCard).join('') : `<div class="empty-state">${t.noSales}</div>`;
+      $('todayModal').classList.remove('hidden');
+    }
+    $('todaySalesBtn').addEventListener('click', openTodayModal);
+    $('closeTodayModal').addEventListener('click', () => $('todayModal').classList.add('hidden'));
+    $('todayCopyBtn').addEventListener('click', () => copyReport(getTodayEth()));
+    $('todayEmailBtn').addEventListener('click', () => sendEmailReport(getTodayEth()));
+
+    // Settings modal
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('reportEmailInput').value = localStorage.getItem(KEYS.email) || '';
+      $('newPasswordInput').value = '';
+      $('settingsModal').classList.remove('hidden');
+    });
+    $('closeSettingsModal').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      localStorage.setItem(KEYS.email, $('reportEmailInput').value.trim());
+      const np = $('newPasswordInput').value.trim();
+      if (np) localStorage.setItem(KEYS.password, np);
+      $('settingsModal').classList.add('hidden');
+      showToast(I18N[lang].settingsSaved);
+    });
+
+    // Daily closing
+    $('saveClosingBtn').addEventListener('click', () => {
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+      const closing = {
+        id: Date.now().toString(36),
+        dateKey: key,
+        dateLabel: formatEth(selectedEth, lang),
+        count: list.length,
+        cash: list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0),
+        telebirr: list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0),
+        total: list.reduce((a, s) => a + s.total, 0),
+        syncStatus: navigator.onLine ? 'synced' : 'pending'
+      };
+      closings = closings.filter(c => c.dateKey !== key);
+      closings.unshift(closing);
+      saveData();
+      showToast(I18N[lang].closingSaved);
+      renderAll();
+    });
+
+    window.deleteSale = function(id) {
+      if (!confirm(I18N[lang].confirmDelete)) return;
+      sales = sales.filter(s => s.id !== id);
+      saveData();
+      renderAll();
+      if (!$('todayModal').classList.contains('hidden')) openTodayModal();
+    };
+
+    window.deleteClosing = function(id) {
+      if (!confirm(I18N[lang].confirmDelete)) return;
+      closings = closings.filter(c => c.id !== id);
+      saveData();
+      renderAll();
+    };
+
+    function renderSaleCard(s) {
+      const t = I18N[lang];
+      const payBadge = s.payment === 'Cash'
+        ? `<span class="badge badge-cash">${t.cash}</span>`
+        : `<span class="badge badge-telebirr">${t.telebirr}</span>`;
+      const syncBadge = s.syncStatus === 'synced'
+        ? `<span class="badge badge-synced">${t.synced}</span>`
+        : `<span class="badge badge-pending">${t.pending}</span>`;
+      return `
+        <div class="sale-item">
+          <div>
+            <div class="sale-name">${s.name}</div>
+            <div class="sale-meta">
+              <span>${s.qty} × ${money(s.unitPrice)} ETB</span>
+              <span>• ${s.time}</span>
+              ${payBadge}
+              ${syncBadge}
+            </div>
+          </div>
+          <div class="sale-right">
+            <div class="sale-total">${money(s.total)} ETB</div>
+            <button type="button" class="del-btn" onclick="deleteSale('${s.id}')">${t.delete}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyLanguage() {
+      const t = I18N[lang];
+      document.title = t.appBrand;
+      $('appBrand').textContent = t.appBrand;
+      $('lockTitle').textContent = t.lockTitle;
+      $('lockSubtitle').textContent = t.lockSubtitle;
+      $('unlockBtn').textContent = t.unlockBtn;
+      $('resetPassBtn').textContent = t.resetPass;
+      $('langToggleBtn').textContent = t.langBtn;
+      $('todaySalesBtn').textContent = t.todaySalesBtn;
+      $('quickEmailBtn').textContent = t.quickEmailBtn;
+      $('dateTitle').textContent = t.dateTitle;
+      $('lblTotalSalesPrice').textContent = t.lblTotalSalesPrice;
+      $('lblSalesCount').textContent = t.lblSalesCount;
+      $('lblItemsSold').textContent = t.lblItemsSold;
+      $('lblCashTotal').textContent = t.lblCashTotal;
+      $('lblTelebirrTotal').textContent = t.lblTelebirrTotal;
+      $('formTitle').textContent = t.formTitle;
+      $('lblItemName').textContent = t.lblItemName;
+      $('itemName').placeholder = t.itemPlaceholder;
+      $('lblQty').textContent = t.lblQty;
+      $('lblUnitPrice').textContent = t.lblUnitPrice;
+      $('lblLineTotal').textContent = t.lblLineTotal;
+      $('lblPayment').textContent = t.lblPayment;
+      $('payCashBtn').textContent = t.cash;
+      $('payTelebirrBtn').textContent = t.telebirr;
+      $('saveSaleBtn').textContent = t.saveSaleBtn;
+      $('actionsTitle').textContent = t.actionsTitle;
+      $('copyReportBtn').textContent = t.copy;
+      $('emailReportBtn').textContent = t.email;
+      $('exportCsvBtn').textContent = t.csv;
+      $('todayCopyBtn').textContent = t.copy;
+      $('todayEmailBtn').textContent = t.email;
+      $('salesListTitle').textContent = t.salesListTitle;
+      $('closingTitle').textContent = t.closingTitle;
+      $('saveClosingBtn').textContent = t.saveClosingBtn;
+      $('settingsTitle').textContent = t.settingsTitle;
+      $('lblReportEmail').textContent = t.lblReportEmail;
+      $('lblNewPass').textContent = t.lblNewPass;
+      $('saveSettingsBtn').textContent = t.saveSettingsBtn;
+    }
+
+    $('langToggleBtn').addEventListener('click', () => {
+      lang = lang === 'en' ? 'am' : 'en';
+      localStorage.setItem(KEYS.lang, lang);
+      applyLanguage();
+      populateDateSelects();
+      renderAll();
+    });
+
+    function renderAll() {
+      const t = I18N[lang];
+      const key = ethKey(selectedEth);
+      const list = sales.filter(s => s.dateKey === key);
+
+      const total = list.reduce((a, s) => a + s.total, 0);
+      const qty = list.reduce((a, s) => a + s.qty, 0);
+      const cash = list.filter(s => s.payment === 'Cash').reduce((a, s) => a + s.total, 0);
+      const tele = list.filter(s => s.payment === 'Telebirr').reduce((a, s) => a + s.total, 0);
+
+      $('sumTotal').textContent = money(total);
+      $('sumCount').textContent = list.length;
+      $('sumQty').textContent = qty;
+      $('sumCash').textContent = money(cash);
+      $('sumTelebirr').textContent = money(tele);
+      $('salesListBadge').textContent = list.length;
+
+      $('salesList').innerHTML = list.length
+        ? list.map(renderSaleCard).join('')
+        : `<div class="empty-state">${t.noSales}</div>`;
+
+      // Autocomplete suggestions
+      const uniqueNames = [...new Set(sales.map(s => s.name))];
+      $('itemSuggestions').innerHTML = uniqueNames.map(n => `<option value="${n.replace(/"/g,'&quot;')}"></option>`).join('');
+
+      // Closings
+      $('closingsList').innerHTML = closings.length
+        ? closings.map(c => `
+          <div class="sale-item">
+            <div>
+              <div class="sale-name">${c.dateLabel}</div>
+              <div class="sale-meta">
+                <span>${t.lblSalesCount}: ${c.count}</span>
+                <span>• ${t.cash}: ${money(c.cash)}</span>
+                <span>• ${t.telebirr}: ${money(c.telebirr)}</span>
+              </div>
+            </div>
+            <div class="sale-right">
+              <div class="sale-total">${money(c.total)} ETB</div>
+              <button type="button" class="del-btn" onclick="deleteClosing('${c.id}')">${t.delete}</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="empty-state">${t.noClosings}</div>`;
+
+      renderStatus();
+    }
+
+    // Init
+    applyLanguage();
+    populateDateSelects();
+    renderAll();
+  </script>
 </body>
 </html>
-```
